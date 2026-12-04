@@ -1,0 +1,37 @@
+# Publishes sites/marrow-point-savings of the public monorepo VladimirRadev/ask-the-sender to GitHub Pages.
+# This repository holds no site files and no secrets: each run checks out the monorepo and
+# uploads only that one folder.
+name: Pages
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC, after the monorepo's nightly desk crawl at 02:17 UTC
+
+permissions:
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: VladimirRadev/ask-the-sender
+          ref: main
+          persist-credentials: false
+          sparse-checkout: sites/marrow-point-savings
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: sites/marrow-point-savings
+          include-hidden-files: true # the site needs .well-known/
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
